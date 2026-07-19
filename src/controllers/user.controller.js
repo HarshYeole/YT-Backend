@@ -41,7 +41,7 @@ const registerUser = asyncHandler(async (req, res) => {         //register the u
     }
 
 
-    const avatarLocalPath = req.files?.avatar?.[0]?.path;        // getting avatar loacl path which we got via multer middleware
+    const avatarLocalPath = req.files?.avatar?.[0]?.path;        // getting avatar local path which we got via multer middleware
     const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
 
     if (!avatarLocalPath) {
@@ -67,8 +67,8 @@ const registerUser = asyncHandler(async (req, res) => {         //register the u
     })
 
     const createdUser = await User.findById(user._id).select("-password -refreshToken")    //check if the entry has been made inside the
-    // database by checking it _id 
-    // and then remove -password and -refreshToken
+    // database by checking its _id 
+    // and then remove -password and -refreshToken entries
     if (!createdUser) {
         throw new apiError(500, "Something went wrong while registering the user")         //check for user creation
     }
@@ -108,7 +108,8 @@ const loginUser = asyncHandler(async (req, res) => {           //get the data fr
         secure: true
     }
 
-    return res.status(200).cookie("accessToken", accessToken, options).cookie("refreshToken", refreshToken, options).json(
+    return res.status(200).cookie("accessToken", accessToken, options).cookie("refreshToken", refreshToken, options)
+    .json(
         new apiResponse(
             200,
             {
