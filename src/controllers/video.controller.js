@@ -51,22 +51,97 @@ const publishAVideo = asyncHandler(async (req, res) => {
 
 const getVideoById = asyncHandler(async (req, res) => {
     const { videoId } = req.params
+    const video = await Video.findById(videoId)
+
+    if(!video){
+        throw new apiError(401, "Video not found")
+    }
+
+    return res
+    .status(200)
+    .json(
+        new apiResponse(200, video, "Video fetched successfully")
+    )
     
 })
 
 const updateVideo = asyncHandler(async (req, res) => {
     const { videoId } = req.params
-    //TODO: update video details like title, description, thumbnail
+    const {title, description} = req.body
 
+    if (!isValidObjectId(videoId)) {
+        throw new apiError(400, "Invalid video id")
+    }
+
+    const video = await Video.findById(videoId)
+
+    if (!video) {
+        throw new apiError(404, "Video not found")
+    }
+
+    const updateFields = {}
+
+    if (title?.trim()){
+        updateFields.title = title
+    }
+
+    if(description?.trim()){
+        updateFields.title = title``
+    }
+
+    const thumbnailLocalPath = req.file?.path
+
+    const thumbnail = await uploadOnCloudinary(thumbnailLocalPath)
+
+    if(!thumbnail){
+        throw new apiError(401, "Thumbnail upload failed")
+    }
+
+    updateFields.thumbnail = thumbnail.url
+
+    const updatedVideo = await Video.findByIdAndUpdate(
+        videoId,
+        {$set: updateFields},
+        {new: true}
+    )
+
+    return res
+    .status(200)
+    .json(
+        new apiResponse(200, updatedVideo, "Video updated successfully")
+    )
 })
 
 const deleteVideo = asyncHandler(async (req, res) => {
     const { videoId } = req.params
-    //TODO: delete video
+    const video = await Video.findById(videoId)
+
+    if(!video){
+        throw new apiError(401, "Video not found")
+    }
+
+    await Video.findByIdAndDelete(videoId)
+
+    return res
+    .status(200)
+    .json(
+        new apiResponse(200, "Video deleted")
+    )
 })
 
 const togglePublishStatus = asyncHandler(async (req, res) => {
     const { videoId } = req.params
+
+    const video = await Video.findById(videoId)
+
+    if(!video){
+        throw new apiError(400, "Video not found")
+    }
+
+    const isPublished = video.isPublished
+
+    video.isPublished = !video.isPublished
+    await video.save()
 })
 
 export {
